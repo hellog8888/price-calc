@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Цена за кг" />
+  <title>Калькулятор цены</title>
+  <style>
+    :root {
+      --bg: #f2f2f7;
+      --card: #ffffff;
+      --text: #1c1c1e;
+      --muted: #8e8e93;
+      --accent: #007aff;
+      --green: #34c759;
+      --border: #e5e5ea;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 24px);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    h1 { font-size: 24px; margin: 0 0 14px; font-weight: 700; }
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+      margin-bottom: 14px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    input {
+      width: 100%;
+      font-size: 18px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fafafa;
+      color: var(--text);
+      outline: none;
+    }
+    input:focus { border-color: var(--accent); background: #fff; }
+    .row { display: flex; gap: 10px; margin-top: 12px; }
+    .col { flex: 1; }
+    .unit-toggle {
+      display: flex;
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 3px;
+      margin-top: 6px;
+    }
+    .unit-toggle button {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 6px 0;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 8px;
+      color: var(--muted);
+    }
+    .unit-toggle button.active {
+      background: #fff;
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: #fafafa;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 13px;
+      color: var(--text);
+    }
+    .chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .result-box {
+      text-align: center;
+      padding: 14px;
+      background: #eef6ff;
+      border-radius: 14px;
+      margin-top: 14px;
+    }
+    .result-label { font-size: 13px; color: var(--accent); font-weight: 600; }
+    .result-value { font-size: 32px; font-weight: 800; color: var(--accent); margin-top: 2px; }
+    .submit-btn {
+      width: 100%;
+      margin-top: 14px;
+      padding: 15px;
+      font-size: 17px;
+      font-weight: 700;
+      color: #fff;
+      background: var(--accent);
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+    }
+    .submit-btn:disabled { opacity: 0.5; }
+    .toast {
+      text-align: center;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--green);
+      margin-top: 10px;
+      min-height: 20px;
+    }
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+    .history-item:last-child { border-bottom: none; }
+    .history-sub { font-size: 12px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <h1>Цена за кг / л</h1>
+
+  <div class="card">
+    <label for="name">Название товара</label>
+    <input id="name" list="saved-names" placeholder="Например: Нутелла или Пармезан" autocomplete="off" />
+    <datalist id="saved-names"></datalist>
+
+    <div class="row">
+      <div class="col">
+        <label for="weight">Вес / объём</label>
+        <input id="weight" type="text" inputmode="decimal" placeholder="350" />
+        <div class="unit-toggle">
+          <button type="button" id="u-g" class="active" onclick="setUnit('g')">г / мл</button>
+          <button type="button" id="u-kg" onclick="setUnit('kg')">кг / л</button>
+        </div>
+      </div>
+      <div class="col">
+        <label for="price">Цена, ₽</label>
+        <input id="price" type="text" inputmode="decimal" placeholder="390" />
+      </div>
+    </div>
+
+    <div style="margin-top: 12px;">
+      <label for="shop">Магазин (необязательно)</label>
+      <input id="shop" placeholder="Магазин" />
+      <div class="chips" id="shop-chips">
+        <button type="button" class="chip" onclick="pickShop(this)">Лента</button>
+        <button type="button" class="chip" onclick="pickShop(this)">Табрис</button>
+        <button type="button" class="chip" onclick="pickShop(this)">Магнит</button>
+        <button type="button" class="chip" onclick="pickShop(this)">Окей</button>
+        <button type="button" class="chip" onclick="pickShop(this)">Агрокомплекс</button>
+        <button type="button" class="chip" onclick="pickShop(this)">Дары Моря</button>
+      </div>
+    </div>
+
+    <div class="result-box">
+      <div class="result-label">Стоимость за 1 кг / 1 л</div>
+      <div class="result-value" id="unit-price">0 ₽</div>
+    </div>
+
+    <button class="submit-btn" id="send-btn" onclick="sendToSheet()">Записать в Google Таблицу</button>
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <div class="card" id="history-card" style="display:none;">
+    <label>Последние записи на телефоне</label>
+    <div id="history-list"></div>
+  </div>
+
+  <script>
+    // ВСТАВЬТЕ СЮДА URL ВАШЕГО ВЕБ-ПРИЛОЖЕНИЯ APPS SCRIPT:
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzOFYGiMfOnPlSpY9Era3iTvBKV0x8LU2Zk6dwxZwE8-_IuXpC6y4iiSOenCbClEQVe/exec';
+
+    let unit = 'g';
+    const nameEl = document.getElementById('name');
+    const weightEl = document.getElementById('weight');
+    const priceEl = document.getElementById('price');
+    const shopEl = document.getElementById('shop');
+    const unitPriceEl = document.getElementById('unit-price');
+    const toastEl = document.getElementById('toast');
+
+    function parseNum(str) {
+      return parseFloat((str || '').replace(',', '.').replace(/\s+/g, '')) || 0;
+    }
+
+    function setUnit(u) {
+      unit = u;
+      document.getElementById('u-g').classList.toggle('active', u === 'g');
+      document.getElementById('u-kg').classList.toggle('active', u === 'kg');
+      weightEl.placeholder = u === 'g' ? '350' : '0.35';
+      recalc();
+    }
+
+    function pickShop(btn) {
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      shopEl.value = btn.textContent;
+    }
+
+    function getGrams() {
+      const w = parseNum(weightEl.value);
+      return unit === 'kg' ? w * 1000 : w;
+    }
+
+    function recalc() {
+      const grams = getGrams();
+      const price = parseNum(priceEl.value);
+      if (grams > 0 && price > 0) {
+        const perKg = (price / grams) * 1000;
+        unitPriceEl.textContent = perKg.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₽';
+      } else {
+        unitPriceEl.textContent = '0 ₽';
+      }
+    }
+
+    weightEl.addEventListener('input', recalc);
+    priceEl.addEventListener('input', recalc);
+
+    async function sendToSheet() {
+      const name = nameEl.value.trim();
+      const grams = getGrams();
+      const price = parseNum(priceEl.value);
+      const shop = shopEl.value.trim();
+
+      if (!name || grams <= 0 || price <= 0) {
+        toastEl.style.color = '#ff3b30';
+        toastEl.textContent = 'Заполните название, вес и цену';
+        return;
+      }
+
+      const btn = document.getElementById('send-btn');
+      btn.disabled = true;
+      btn.textContent = 'Отправка...';
+      toastEl.textContent = '';
+
+      const payload = { name, grams, price, shop };
+
+      try {
+        // mode: 'no-cors' + text/plain исключает блокировку CORS в Safari
+        await fetch(SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+
+        const perKg = Math.round((price / grams) * 1000 * 100) / 100;
+        saveHistory({ name, grams, price, perKg, shop, time: new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) });
+
+        toastEl.style.color = '#34c759';
+        toastEl.textContent = `✓ Записано (${perKg.toLocaleString('ru-RU')} ₽/кг)`;
+
+        nameEl.value = '';
+        weightEl.value = '';
+        priceEl.value = '';
+        recalc();
+      } catch (e) {
+        toastEl.style.color = '#ff3b30';
+        toastEl.textContent = 'Ошибка сети — проверьте интернет';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Записать в Google Таблицу';
+      }
+    }
+
+    function saveHistory(entry) {
+      const list = JSON.parse(localStorage.getItem('price_calc_hist') || '[]');
+      list.unshift(entry);
+      localStorage.setItem('price_calc_hist', JSON.stringify(list.slice(0, 15)));
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const list = JSON.parse(localStorage.getItem('price_calc_hist') || '[]');
+      const card = document.getElementById('history-card');
+      const container = document.getElementById('history-list');
+      const datalist = document.getElementById('saved-names');
+
+      const uniqueNames = [...new Set(list.map(i => i.name))];
+      datalist.innerHTML = uniqueNames.map(n => `<option value="${n}">`).join('');
+
+      if (!list.length) return;
+      card.style.display = 'block';
+      container.innerHTML = list.slice(0, 5).map(i => `
+        <div class="history-item">
+          <div>
+            <strong>${i.name}</strong>
+            <div class="history-sub">${i.grams} г · ${i.price} ₽ ${i.shop ? '· ' + i.shop : ''} (${i.time})</div>
+          </div>
+          <div><strong>${i.perKg.toLocaleString('ru-RU')} ₽/кг</strong></div>
+        </div>
+      `).join('');
+    }
+
+    renderHistory();
+  </script>
+</body>
+</html>
