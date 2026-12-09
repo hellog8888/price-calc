@@ -1,3 +1,8 @@
+Убрал синюю заливку у кнопки (сделал её контурной с аккуратной рамкой) и переименовал в **«Сохранить»**.
+
+Обновите `index.html` в репозитории на GitHub этим кодом:
+
+```html
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -6,33 +11,45 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Цена за кг" />
-  <title>Калькулятор цены</title>
+  <title>Калькулятор цена за кг</title>
   <style>
     :root {
       --bg: #f2f2f7;
       --card: #ffffff;
       --text: #1c1c1e;
-      --muted: #8e8e93;
+      --muted: #6e6e73;
       --accent: #007aff;
       --green: #34c759;
-      --border: #e5e5ea;
+      --border: #d1d1d6;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
-      padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 24px);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+      padding: calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 24px);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", sans-serif;
       background: var(--bg);
       color: var(--text);
     }
-    h1 { font-size: 24px; margin: 0 0 14px; font-weight: 700; }
+    h1 {
+      text-align: center;
+      font-size: 29px;
+      line-height: 1.15;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0 0 18px;
+      background: linear-gradient(135deg, #1c1c1e 0%, #007aff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
     .card {
       background: var(--card);
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 16px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
       margin-bottom: 14px;
     }
+    .field { margin-bottom: 12px; }
+    .field:last-child { margin-bottom: 0; }
     label {
       display: block;
       font-size: 13px;
@@ -40,56 +57,41 @@
       color: var(--muted);
       margin-bottom: 6px;
     }
-    input {
+    input, select {
       width: 100%;
-      font-size: 18px;
+      font-size: 17px;
       padding: 12px 14px;
       border: 1px solid var(--border);
       border-radius: 12px;
       background: #fafafa;
       color: var(--text);
       outline: none;
+      appearance: none;
+      -webkit-appearance: none;
     }
-    input:focus { border-color: var(--accent); background: #fff; }
-    .row { display: flex; gap: 10px; margin-top: 12px; }
-    .col { flex: 1; }
-    .unit-toggle {
-      display: flex;
-      background: var(--bg);
-      border-radius: 10px;
-      padding: 3px;
-      margin-top: 6px;
+    input:focus, select:focus {
+      border-color: var(--accent);
+      background: #ffffff;
     }
-    .unit-toggle button {
-      flex: 1;
-      border: none;
-      background: transparent;
-      padding: 6px 0;
-      font-size: 13px;
-      font-weight: 600;
-      border-radius: 8px;
+    .select-wrap {
+      position: relative;
+    }
+    .select-wrap::after {
+      content: "▾";
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
       color: var(--muted);
+      font-size: 16px;
+      pointer-events: none;
     }
-    .unit-toggle button.active {
-      background: #fff;
-      color: var(--text);
-      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-    }
-    .chips {
+    .row {
       display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 8px;
+      gap: 10px;
+      margin-bottom: 12px;
     }
-    .chip {
-      border: 1px solid var(--border);
-      background: #fafafa;
-      border-radius: 999px;
-      padding: 5px 11px;
-      font-size: 13px;
-      color: var(--text);
-    }
-    .chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .col { flex: 1; }
     .result-box {
       text-align: center;
       padding: 14px;
@@ -102,14 +104,19 @@
     .submit-btn {
       width: 100%;
       margin-top: 14px;
-      padding: 15px;
+      padding: 14px;
       font-size: 17px;
-      font-weight: 700;
-      color: #fff;
-      background: var(--accent);
-      border: none;
+      font-weight: 600;
+      color: var(--text);
+      background: transparent;
+      border: 1.5px solid var(--border);
       border-radius: 14px;
       cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .submit-btn:active {
+      background: #f2f2f7;
+      border-color: #aeaeb2;
     }
     .submit-btn:disabled { opacity: 0.5; }
     .toast {
@@ -125,29 +132,21 @@
       justify-content: space-between;
       align-items: center;
       padding: 10px 0;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid #e5e5ea;
       font-size: 14px;
     }
     .history-item:last-child { border-bottom: none; }
-    .history-sub { font-size: 12px; color: var(--muted); }
+    .history-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
   </style>
 </head>
 <body>
-  <h1>Цена за кг / л</h1>
+  <h1>Калькулятор цена за кг</h1>
 
   <div class="card">
-    <label for="name">Название товара</label>
-    <input id="name" list="saved-names" placeholder="Например: Нутелла или Пармезан" autocomplete="off" />
-    <datalist id="saved-names"></datalist>
-
     <div class="row">
       <div class="col">
-        <label for="weight">Вес / объём</label>
+        <label for="weight">Вес / объём (грамм / миллилитры)</label>
         <input id="weight" type="text" inputmode="decimal" placeholder="350" />
-        <div class="unit-toggle">
-          <button type="button" id="u-g" class="active" onclick="setUnit('g')">г / мл</button>
-          <button type="button" id="u-kg" onclick="setUnit('kg')">кг / л</button>
-        </div>
       </div>
       <div class="col">
         <label for="price">Цена, ₽</label>
@@ -155,17 +154,31 @@
       </div>
     </div>
 
-    <div style="margin-top: 12px;">
-      <label for="shop">Магазин (необязательно)</label>
-      <input id="shop" placeholder="Магазин" />
-      <div class="chips" id="shop-chips">
-        <button type="button" class="chip" onclick="pickShop(this)">Лента</button>
-        <button type="button" class="chip" onclick="pickShop(this)">Табрис</button>
-        <button type="button" class="chip" onclick="pickShop(this)">Магнит</button>
-        <button type="button" class="chip" onclick="pickShop(this)">Окей</button>
-        <button type="button" class="chip" onclick="pickShop(this)">Агрокомплекс</button>
-        <button type="button" class="chip" onclick="pickShop(this)">Дары Моря</button>
+    <div class="field">
+      <label for="name">Название товара</label>
+      <input id="name" list="saved-names" placeholder="Например: Нутелла или Пармезан" autocomplete="off" />
+      <datalist id="saved-names"></datalist>
+    </div>
+
+    <div class="field">
+      <label for="shop">Магазин</label>
+      <div class="select-wrap">
+        <select id="shop">
+          <option value="">— Выберите магазин —</option>
+          <option value="Лента">Лента</option>
+          <option value="Табрис">Табрис</option>
+          <option value="Магнит">Магнит</option>
+          <option value="Окей">Окей</option>
+          <option value="Агрокомплекс">Агрокомплекс</option>
+          <option value="Морские деликатесы">Морские деликатесы</option>
+        </select>
       </div>
+    </div>
+
+    <div class="field">
+      <label for="address">Адрес</label>
+      <input id="address" list="saved-addresses" placeholder="Например: ул. Автолюбителей, 52/3" autocomplete="off" />
+      <datalist id="saved-addresses"></datalist>
     </div>
 
     <div class="result-box">
@@ -173,7 +186,7 @@
       <div class="result-value" id="unit-price">0 ₽</div>
     </div>
 
-    <button class="submit-btn" id="send-btn" onclick="sendToSheet()">Записать в Google Таблицу</button>
+    <button class="submit-btn" id="send-btn" onclick="sendToSheet()">Сохранить</button>
     <div class="toast" id="toast"></div>
   </div>
 
@@ -183,14 +196,13 @@
   </div>
 
   <script>
-    // ВСТАВЬТЕ СЮДА URL ВАШЕГО ВЕБ-ПРИЛОЖЕНИЯ APPS SCRIPT:
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzOFYGiMfOnPlSpY9Era3iTvBKV0x8LU2Zk6dwxZwE8-_IuXpC6y4iiSOenCbClEQVe/exec';
 
-    let unit = 'g';
-    const nameEl = document.getElementById('name');
     const weightEl = document.getElementById('weight');
     const priceEl = document.getElementById('price');
+    const nameEl = document.getElementById('name');
     const shopEl = document.getElementById('shop');
+    const addressEl = document.getElementById('address');
     const unitPriceEl = document.getElementById('unit-price');
     const toastEl = document.getElementById('toast');
 
@@ -198,27 +210,8 @@
       return parseFloat((str || '').replace(',', '.').replace(/\s+/g, '')) || 0;
     }
 
-    function setUnit(u) {
-      unit = u;
-      document.getElementById('u-g').classList.toggle('active', u === 'g');
-      document.getElementById('u-kg').classList.toggle('active', u === 'kg');
-      weightEl.placeholder = u === 'g' ? '350' : '0.35';
-      recalc();
-    }
-
-    function pickShop(btn) {
-      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
-      btn.classList.add('active');
-      shopEl.value = btn.textContent;
-    }
-
-    function getGrams() {
-      const w = parseNum(weightEl.value);
-      return unit === 'kg' ? w * 1000 : w;
-    }
-
     function recalc() {
-      const grams = getGrams();
+      const grams = parseNum(weightEl.value);
       const price = parseNum(priceEl.value);
       if (grams > 0 && price > 0) {
         const perKg = (price / grams) * 1000;
@@ -232,26 +225,26 @@
     priceEl.addEventListener('input', recalc);
 
     async function sendToSheet() {
-      const name = nameEl.value.trim();
-      const grams = getGrams();
+      const grams = parseNum(weightEl.value);
       const price = parseNum(priceEl.value);
+      const name = nameEl.value.trim();
       const shop = shopEl.value.trim();
+      const address = addressEl.value.trim();
 
-      if (!name || grams <= 0 || price <= 0) {
+      if (grams <= 0 || price <= 0 || !name) {
         toastEl.style.color = '#ff3b30';
-        toastEl.textContent = 'Заполните название, вес и цену';
+        toastEl.textContent = 'Заполните вес/объём, цену и название';
         return;
       }
 
       const btn = document.getElementById('send-btn');
       btn.disabled = true;
-      btn.textContent = 'Отправка...';
+      btn.textContent = 'Сохранение...';
       toastEl.textContent = '';
 
-      const payload = { name, grams, price, shop };
+      const payload = { grams, price, name, shop, address };
 
       try {
-        // mode: 'no-cors' + text/plain исключает блокировку CORS в Safari
         await fetch(SCRIPT_URL, {
           method: 'POST',
           mode: 'no-cors',
@@ -260,28 +253,36 @@
         });
 
         const perKg = Math.round((price / grams) * 1000 * 100) / 100;
-        saveHistory({ name, grams, price, perKg, shop, time: new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) });
+        saveHistory({
+          name,
+          grams,
+          price,
+          perKg,
+          shop,
+          address,
+          time: new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
+        });
 
         toastEl.style.color = '#34c759';
-        toastEl.textContent = `✓ Записано (${perKg.toLocaleString('ru-RU')} ₽/кг)`;
+        toastEl.textContent = `✓ Сохранено (${perKg.toLocaleString('ru-RU')} ₽/кг)`;
 
-        nameEl.value = '';
         weightEl.value = '';
         priceEl.value = '';
+        nameEl.value = '';
         recalc();
       } catch (e) {
         toastEl.style.color = '#ff3b30';
         toastEl.textContent = 'Ошибка сети — проверьте интернет';
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Записать в Google Таблицу';
+        btn.textContent = 'Сохранить';
       }
     }
 
     function saveHistory(entry) {
       const list = JSON.parse(localStorage.getItem('price_calc_hist') || '[]');
       list.unshift(entry);
-      localStorage.setItem('price_calc_hist', JSON.stringify(list.slice(0, 15)));
+      localStorage.setItem('price_calc_hist', JSON.stringify(list.slice(0, 20)));
       renderHistory();
     }
 
@@ -289,10 +290,14 @@
       const list = JSON.parse(localStorage.getItem('price_calc_hist') || '[]');
       const card = document.getElementById('history-card');
       const container = document.getElementById('history-list');
-      const datalist = document.getElementById('saved-names');
+      const namesList = document.getElementById('saved-names');
+      const addrList = document.getElementById('saved-addresses');
 
-      const uniqueNames = [...new Set(list.map(i => i.name))];
-      datalist.innerHTML = uniqueNames.map(n => `<option value="${n}">`).join('');
+      const uniqueNames = [...new Set(list.map(i => i.name).filter(Boolean))];
+      namesList.innerHTML = uniqueNames.map(n => `<option value="${n}">`).join('');
+
+      const uniqueAddresses = [...new Set(list.map(i => i.address).filter(Boolean))];
+      addrList.innerHTML = uniqueAddresses.map(a => `<option value="${a}">`).join('');
 
       if (!list.length) return;
       card.style.display = 'block';
@@ -300,7 +305,9 @@
         <div class="history-item">
           <div>
             <strong>${i.name}</strong>
-            <div class="history-sub">${i.grams} г · ${i.price} ₽ ${i.shop ? '· ' + i.shop : ''} (${i.time})</div>
+            <div class="history-sub">
+              ${i.grams} г/мл · ${i.price} ₽${i.shop ? ' · ' + i.shop : ''}${i.address ? ' (' + i.address + ')' : ''} · ${i.time}
+            </div>
           </div>
           <div><strong>${i.perKg.toLocaleString('ru-RU')} ₽/кг</strong></div>
         </div>
@@ -311,3 +318,5 @@
   </script>
 </body>
 </html>
+
+```
