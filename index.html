@@ -1,8 +1,3 @@
-Убрал синюю заливку у кнопки (сделал её контурной с аккуратной рамкой) и переименовал в **«Сохранить»**.
-
-Обновите `index.html` в репозитории на GitHub этим кодом:
-
-```html
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -11,13 +6,13 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Цена за кг" />
-  <title>Калькулятор цена за кг</title>
+  <title>Калькулятор цена за килограмм</title>
   <style>
     :root {
       --bg: #f2f2f7;
       --card: #ffffff;
       --text: #1c1c1e;
-      --muted: #6e6e73;
+      --muted: #8e8e93;
       --accent: #007aff;
       --green: #34c759;
       --border: #d1d1d6;
@@ -32,14 +27,11 @@
     }
     h1 {
       text-align: center;
-      font-size: 29px;
-      line-height: 1.15;
-      font-weight: 800;
-      letter-spacing: -0.02em;
+      font-size: 28px;
+      line-height: 1.2;
+      font-weight: 700;
       margin: 0 0 18px;
-      background: linear-gradient(135deg, #1c1c1e 0%, #007aff 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      color: var(--text);
     }
     .card {
       background: var(--card);
@@ -48,14 +40,23 @@
       box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
       margin-bottom: 14px;
     }
-    .field { margin-bottom: 12px; }
+    .field {
+      margin-bottom: 14px;
+      position: relative;
+    }
     .field:last-child { margin-bottom: 0; }
     label {
       display: block;
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 600;
-      color: var(--muted);
+      color: var(--text);
       margin-bottom: 6px;
+    }
+    .sub-caption {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+      padding-left: 2px;
     }
     input, select {
       width: 100%;
@@ -73,9 +74,7 @@
       border-color: var(--accent);
       background: #ffffff;
     }
-    .select-wrap {
-      position: relative;
-    }
+    .select-wrap { position: relative; }
     .select-wrap::after {
       content: "▾";
       position: absolute;
@@ -89,18 +88,79 @@
     .row {
       display: flex;
       gap: 10px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
     .col { flex: 1; }
+    .suggestions {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 100%;
+      margin-top: 4px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+      max-height: 220px;
+      overflow-y: auto;
+      z-index: 50;
+      display: none;
+    }
+    .suggestion-item {
+      padding: 10px 14px;
+      border-bottom: 1px solid #f2f2f7;
+      cursor: pointer;
+    }
+    .suggestion-item:last-child { border-bottom: none; }
+    .suggestion-item:active { background: #eef6ff; }
+    .suggestion-title {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text);
+    }
+    .suggestion-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .last-purchase {
+      display: none;
+      background: #f8f9fa;
+      border: 1px solid #e5e5ea;
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 14px;
+      color: var(--text);
+    }
+    .last-purchase-title {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    .last-purchase-price {
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--text);
+    }
     .result-box {
       text-align: center;
-      padding: 14px;
+      padding: 16px 14px;
       background: #eef6ff;
       border-radius: 14px;
       margin-top: 14px;
     }
-    .result-label { font-size: 13px; color: var(--accent); font-weight: 600; }
-    .result-value { font-size: 32px; font-weight: 800; color: var(--accent); margin-top: 2px; }
+    .result-label {
+      font-size: 18px;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .result-value {
+      font-size: 36px;
+      font-weight: 800;
+      color: var(--accent);
+      margin-top: 4px;
+    }
     .submit-btn {
       width: 100%;
       margin-top: 14px;
@@ -112,7 +172,6 @@
       border: 1.5px solid var(--border);
       border-radius: 14px;
       cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease;
     }
     .submit-btn:active {
       background: #f2f2f7;
@@ -140,24 +199,20 @@
   </style>
 </head>
 <body>
-  <h1>Калькулятор цена за кг</h1>
+  <h1>Калькулятор цена за килограмм</h1>
 
   <div class="card">
     <div class="row">
       <div class="col">
-        <label for="weight">Вес / объём (грамм / миллилитры)</label>
+        <label for="weight">Укажите вес / объем</label>
         <input id="weight" type="text" inputmode="decimal" placeholder="350" />
+        <div class="sub-caption">грамм / миллилитры</div>
       </div>
       <div class="col">
-        <label for="price">Цена, ₽</label>
+        <label for="price">Цена</label>
         <input id="price" type="text" inputmode="decimal" placeholder="390" />
+        <div class="sub-caption">рубль</div>
       </div>
-    </div>
-
-    <div class="field">
-      <label for="name">Название товара</label>
-      <input id="name" list="saved-names" placeholder="Например: Нутелла или Пармезан" autocomplete="off" />
-      <datalist id="saved-names"></datalist>
     </div>
 
     <div class="field">
@@ -175,10 +230,21 @@
       </div>
     </div>
 
+    <div class="field" id="name-field">
+      <label for="name">Название товара</label>
+      <input id="name" placeholder="Введите название товара" autocomplete="off" />
+      <div class="suggestions" id="suggestions"></div>
+    </div>
+
     <div class="field">
       <label for="address">Адрес</label>
       <input id="address" list="saved-addresses" placeholder="Например: ул. Автолюбителей, 52/3" autocomplete="off" />
       <datalist id="saved-addresses"></datalist>
+    </div>
+
+    <div class="last-purchase" id="last-purchase">
+      <div class="last-purchase-title">Цена последней покупки</div>
+      <div class="last-purchase-price" id="last-purchase-val"></div>
     </div>
 
     <div class="result-box">
@@ -191,20 +257,25 @@
   </div>
 
   <div class="card" id="history-card" style="display:none;">
-    <label>Последние записи на телефоне</label>
+    <label style="font-size:13px; color:var(--muted);">Последние записи на телефоне</label>
     <div id="history-list"></div>
   </div>
 
   <script>
-    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzOFYGiMfOnPlSpY9Era3iTvBKV0x8LU2Zk6dwxZwE8-_IuXpC6y4iiSOenCbClEQVe/exec';
+    const SCRIPT_URL = '[https://script.google.com/macros/s/AKfycbzOFYGiMfOnPlSpY9Era3iTvBKV0x8LU2Zk6dwxZwE8-_IuXpC6y4iiSOenCbClEQVe/exec](https://script.google.com/macros/s/AKfycbzOFYGiMfOnPlSpY9Era3iTvBKV0x8LU2Zk6dwxZwE8-_IuXpC6y4iiSOenCbClEQVe/exec)';
 
     const weightEl = document.getElementById('weight');
     const priceEl = document.getElementById('price');
-    const nameEl = document.getElementById('name');
     const shopEl = document.getElementById('shop');
+    const nameEl = document.getElementById('name');
     const addressEl = document.getElementById('address');
+    const suggestionsEl = document.getElementById('suggestions');
+    const lastPurchaseEl = document.getElementById('last-purchase');
+    const lastPurchaseValEl = document.getElementById('last-purchase-val');
     const unitPriceEl = document.getElementById('unit-price');
     const toastEl = document.getElementById('toast');
+
+    let catalogCache = {};
 
     function parseNum(str) {
       return parseFloat((str || '').replace(',', '.').replace(/\s+/g, '')) || 0;
@@ -224,6 +295,111 @@
     weightEl.addEventListener('input', recalc);
     priceEl.addEventListener('input', recalc);
 
+    // Загрузка справочника товаров при выборе магазина (сейчас подключена Лента)
+    shopEl.addEventListener('change', async () => {
+      const shop = shopEl.value;
+      hideSuggestions();
+      lastPurchaseEl.style.display = 'none';
+
+      if (shop === 'Лента') {
+        if (!catalogCache[shop]) {
+          try {
+            const res = await fetch(`${SCRIPT_URL}?action=products&shop=${encodeURIComponent(shop)}`);
+            const data = await res.json();
+            if (data.status === 'ok' && Array.isArray(data.items)) {
+              catalogCache[shop] = data.items;
+            }
+          } catch (e) {
+            console.error('Ошибка загрузки каталога:', e);
+          }
+        }
+        filterSuggestions();
+      }
+    });
+
+    nameEl.addEventListener('input', filterSuggestions);
+    nameEl.addEventListener('focus', filterSuggestions);
+
+    document.addEventListener('click', (e) => {
+      if (!document.getElementById('name-field').contains(e.target)) {
+        hideSuggestions();
+      }
+    });
+
+    function hideSuggestions() {
+      suggestionsEl.style.display = 'none';
+      suggestionsEl.innerHTML = '';
+    }
+
+    function filterSuggestions() {
+      const shop = shopEl.value;
+      const query = nameEl.value.trim().toLowerCase();
+
+      // Если магазин не выбран или по нему ещё нет каталога — подсказок нет
+      if (!shop || !catalogCache[shop] || !query) {
+        hideSuggestions();
+        return;
+      }
+
+      const matches = catalogCache[shop]
+        .filter(item => item.name.toLowerCase().includes(query))
+        .slice(0, 12);
+
+      if (!matches.length) {
+        hideSuggestions();
+        return;
+      }
+
+      suggestionsEl.innerHTML = matches.map((item, idx) => {
+        const metaParts = [];
+        if (item.weight) metaParts.push(item.weight);
+        if (item.price !== '' && item.price !== null) metaParts.push(item.price + ' ₽');
+        if (item.perKg) metaParts.push(item.perKg + ' ₽/кг');
+        if (item.perL) metaParts.push(item.perL + ' ₽/л');
+        if (item.date) metaParts.push('от ' + item.date);
+
+        return `
+          <div class="suggestion-item" data-idx="${idx}">
+            <div class="suggestion-title">${escapeHtml(item.name)}</div>
+            <div class="suggestion-meta">${escapeHtml(metaParts.join(' · '))}</div>
+          </div>
+        `;
+      }).join('');
+
+      suggestionsEl.querySelectorAll('.suggestion-item').forEach((el, idx) => {
+        el.addEventListener('click', () => selectProduct(matches[idx]));
+      });
+
+      suggestionsEl.style.display = 'block';
+    }
+
+    function selectProduct(item) {
+      nameEl.value = item.name;
+      hideSuggestions();
+
+      const details = [];
+      if (item.price !== '' && item.price !== null) details.push(`${item.price} ₽`);
+      if (item.weight) details.push(item.weight);
+      if (item.perKg) details.push(`${item.perKg} ₽/кг`);
+      if (item.perL) details.push(`${item.perL} ₽/л`);
+      if (item.date) details.push(`(${item.date})`);
+
+      if (details.length) {
+        lastPurchaseValEl.textContent = details.join(' · ');
+        lastPurchaseEl.style.display = 'block';
+      } else {
+        lastPurchaseEl.style.display = 'none';
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
     async function sendToSheet() {
       const grams = parseNum(weightEl.value);
       const price = parseNum(priceEl.value);
@@ -242,37 +418,46 @@
       btn.textContent = 'Сохранение...';
       toastEl.textContent = '';
 
-      const payload = { grams, price, name, shop, address };
+      const qs = new URLSearchParams({
+        action: 'save',
+        grams: String(grams),
+        price: String(price),
+        name: name,
+        shop: shop,
+        address: address
+      });
 
       try {
-        await fetch(SCRIPT_URL, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
-        });
+        const res = await fetch(`${SCRIPT_URL}?${qs.toString()}`);
+        const data = await res.json();
 
-        const perKg = Math.round((price / grams) * 1000 * 100) / 100;
-        saveHistory({
-          name,
-          grams,
-          price,
-          perKg,
-          shop,
-          address,
-          time: new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
-        });
+        if (data.status === 'ok') {
+          const perKg = data.pricePerKg || Math.round((price / grams) * 1000 * 100) / 100;
+          saveHistory({
+            name,
+            grams,
+            price,
+            perKg,
+            shop,
+            address,
+            time: new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
+          });
 
-        toastEl.style.color = '#34c759';
-        toastEl.textContent = `✓ Сохранено (${perKg.toLocaleString('ru-RU')} ₽/кг)`;
+          toastEl.style.color = '#34c759';
+          toastEl.textContent = `✓ Сохранено в строку ${data.row} (${perKg.toLocaleString('ru-RU')} ₽/кг)`;
 
-        weightEl.value = '';
-        priceEl.value = '';
-        nameEl.value = '';
-        recalc();
+          weightEl.value = '';
+          priceEl.value = '';
+          nameEl.value = '';
+          lastPurchaseEl.style.display = 'none';
+          recalc();
+        } else {
+          toastEl.style.color = '#ff3b30';
+          toastEl.textContent = 'Ошибка таблицы: ' + (data.message || 'неизвестная ошибка');
+        }
       } catch (e) {
         toastEl.style.color = '#ff3b30';
-        toastEl.textContent = 'Ошибка сети — проверьте интернет';
+        toastEl.textContent = 'Ошибка сети или доступа к скрипту';
       } finally {
         btn.disabled = false;
         btn.textContent = 'Сохранить';
@@ -290,23 +475,19 @@
       const list = JSON.parse(localStorage.getItem('price_calc_hist') || '[]');
       const card = document.getElementById('history-card');
       const container = document.getElementById('history-list');
-      const namesList = document.getElementById('saved-names');
       const addrList = document.getElementById('saved-addresses');
 
-      const uniqueNames = [...new Set(list.map(i => i.name).filter(Boolean))];
-      namesList.innerHTML = uniqueNames.map(n => `<option value="${n}">`).join('');
-
       const uniqueAddresses = [...new Set(list.map(i => i.address).filter(Boolean))];
-      addrList.innerHTML = uniqueAddresses.map(a => `<option value="${a}">`).join('');
+      addrList.innerHTML = uniqueAddresses.map(a => `<option value="${escapeHtml(a)}">`).join('');
 
       if (!list.length) return;
       card.style.display = 'block';
       container.innerHTML = list.slice(0, 5).map(i => `
         <div class="history-item">
           <div>
-            <strong>${i.name}</strong>
+            <strong>${escapeHtml(i.name)}</strong>
             <div class="history-sub">
-              ${i.grams} г/мл · ${i.price} ₽${i.shop ? ' · ' + i.shop : ''}${i.address ? ' (' + i.address + ')' : ''} · ${i.time}
+              ${i.grams} г/мл · ${i.price} ₽${i.shop ? ' · ' + escapeHtml(i.shop) : ''}${i.address ? ' (' + escapeHtml(i.address) + ')' : ''} · ${i.time}
             </div>
           </div>
           <div><strong>${i.perKg.toLocaleString('ru-RU')} ₽/кг</strong></div>
@@ -318,5 +499,3 @@
   </script>
 </body>
 </html>
-
-```
