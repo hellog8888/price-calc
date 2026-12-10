@@ -20,18 +20,37 @@
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
-      padding: calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 24px);
+      padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 24px);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", sans-serif;
       background: var(--bg);
       color: var(--text);
     }
     h1 {
       text-align: center;
-      font-size: 28px;
+      font-size: 26px;
       line-height: 1.2;
       font-weight: 700;
-      margin: 0 0 18px;
+      margin: 0 0 14px;
       color: var(--text);
+    }
+    .result-box {
+      text-align: center;
+      padding: 14px;
+      background: #eef6ff;
+      border-radius: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(0, 122, 255, 0.08);
+    }
+    .result-label {
+      font-size: 16px;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .result-value {
+      font-size: 36px;
+      font-weight: 800;
+      color: var(--accent);
+      margin-top: 2px;
     }
     .card {
       background: var(--card);
@@ -58,10 +77,15 @@
       margin-top: 4px;
       padding-left: 2px;
     }
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
     input, select {
       width: 100%;
       font-size: 17px;
-      padding: 12px 14px;
+      padding: 12px 36px 12px 14px;
       border: 1px solid var(--border);
       border-radius: 12px;
       background: #fafafa;
@@ -74,6 +98,24 @@
       border-color: var(--accent);
       background: #ffffff;
     }
+    .clear-x {
+      position: absolute;
+      right: 10px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: none;
+      background: #d1d1d6;
+      color: #ffffff;
+      font-size: 14px;
+      line-height: 1;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+    .clear-x.visible { display: flex; }
     .select-wrap { position: relative; }
     .select-wrap::after {
       content: "▾";
@@ -143,27 +185,13 @@
       font-size: 16px;
       color: var(--text);
     }
-    .result-box {
-      text-align: center;
-      padding: 16px 14px;
-      background: #eef6ff;
-      border-radius: 14px;
+    .actions-row {
+      display: flex;
+      gap: 10px;
       margin-top: 14px;
-    }
-    .result-label {
-      font-size: 18px;
-      color: var(--accent);
-      font-weight: 700;
-    }
-    .result-value {
-      font-size: 36px;
-      font-weight: 800;
-      color: var(--accent);
-      margin-top: 4px;
     }
     .submit-btn {
-      width: 100%;
-      margin-top: 14px;
+      flex: 2;
       padding: 14px;
       font-size: 17px;
       font-weight: 600;
@@ -173,7 +201,18 @@
       border-radius: 14px;
       cursor: pointer;
     }
-    .submit-btn:active {
+    .reset-btn {
+      flex: 1;
+      padding: 14px;
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--muted);
+      background: #f8f9fa;
+      border: 1.5px solid #e5e5ea;
+      border-radius: 14px;
+      cursor: pointer;
+    }
+    .submit-btn:active, .reset-btn:active {
       background: #f2f2f7;
       border-color: #aeaeb2;
     }
@@ -201,16 +240,27 @@
 <body>
   <h1>Калькулятор цена за килограмм</h1>
 
+  <div class="result-box">
+    <div class="result-label">Стоимость за 1 кг / 1 л</div>
+    <div class="result-value" id="unit-price">0 ₽</div>
+  </div>
+
   <div class="card">
     <div class="row">
       <div class="col">
         <label for="weight">Укажите вес / объем</label>
-        <input id="weight" type="text" inputmode="decimal" placeholder="350" />
+        <div class="input-wrap">
+          <input id="weight" type="text" inputmode="decimal" placeholder="350" />
+          <button type="button" class="clear-x" data-for="weight" aria-label="Очистить вес">×</button>
+        </div>
         <div class="sub-caption">грамм / миллилитры</div>
       </div>
       <div class="col">
         <label for="price">Цена</label>
-        <input id="price" type="text" inputmode="decimal" placeholder="390" />
+        <div class="input-wrap">
+          <input id="price" type="text" inputmode="decimal" placeholder="390" />
+          <button type="button" class="clear-x" data-for="price" aria-label="Очистить цену">×</button>
+        </div>
         <div class="sub-caption">рубль</div>
       </div>
     </div>
@@ -232,13 +282,19 @@
 
     <div class="field" id="name-field">
       <label for="name">Название товара</label>
-      <input id="name" placeholder="Введите название товара" autocomplete="off" />
+      <div class="input-wrap">
+        <input id="name" placeholder="Введите название товара" autocomplete="off" />
+        <button type="button" class="clear-x" data-for="name" aria-label="Очистить название">×</button>
+      </div>
       <div class="suggestions" id="suggestions"></div>
     </div>
 
     <div class="field">
       <label for="address">Адрес</label>
-      <input id="address" list="saved-addresses" placeholder="Например: ул. Автолюбителей, 52/3" autocomplete="off" />
+      <div class="input-wrap">
+        <input id="address" list="saved-addresses" placeholder="Например: ул. Автолюбителей, 52/3" autocomplete="off" />
+        <button type="button" class="clear-x" data-for="address" aria-label="Очистить адрес">×</button>
+      </div>
       <datalist id="saved-addresses"></datalist>
     </div>
 
@@ -247,12 +303,10 @@
       <div class="last-purchase-price" id="last-purchase-val"></div>
     </div>
 
-    <div class="result-box">
-      <div class="result-label">Стоимость за 1 кг / 1 л</div>
-      <div class="result-value" id="unit-price">0 ₽</div>
+    <div class="actions-row">
+      <button type="button" class="reset-btn" onclick="clearAllFields()">Очистить</button>
+      <button type="button" class="submit-btn" id="send-btn" onclick="sendToSheet()">Сохранить</button>
     </div>
-
-    <button class="submit-btn" id="send-btn" onclick="sendToSheet()">Сохранить</button>
     <div class="toast" id="toast"></div>
   </div>
 
@@ -263,7 +317,7 @@
 
   <script>
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzOFYGiMfOnPlSpY9Era3iTvBKV0x8LU2Zk6dwxZwE8-_IuXpC6y4iiSOenCbClEQVe/exec';
-    
+
     const weightEl = document.getElementById('weight');
     const priceEl = document.getElementById('price');
     const shopEl = document.getElementById('shop');
@@ -276,6 +330,72 @@
     const toastEl = document.getElementById('toast');
 
     let catalogCache = {};
+
+    function updateClearButtons() {
+      document.querySelectorAll('.clear-x').forEach(btn => {
+        const input = document.getElementById(btn.dataset.for);
+        btn.classList.toggle('visible', Boolean(input && input.value.length > 0));
+      });
+    }
+
+    document.querySelectorAll('.clear-x').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const input = document.getElementById(btn.dataset.for);
+        if (!input) return;
+        input.value = '';
+        updateClearButtons();
+        if (btn.dataset.for === 'weight' || btn.dataset.for === 'price') recalc();
+        if (btn.dataset.for === 'name') {
+          hideSuggestions();
+          lastPurchaseEl.style.display = 'none';
+        }
+        input.focus();
+      });
+    });
+
+    function clearAllFields() {
+      weightEl.value = '';
+      priceEl.value = '';
+      nameEl.value = '';
+      addressEl.value = '';
+      hideSuggestions();
+      lastPurchaseEl.style.display = 'none';
+      toastEl.textContent = '';
+      updateClearButtons();
+      recalc();
+    }
+
+    function callAppsScript(params) {
+      return new Promise((resolve, reject) => {
+        const cbName = '__gas_cb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+        const script = document.createElement('script');
+        const timer = setTimeout(() => {
+          cleanup();
+          reject(new Error('Таймаут ответа от Google Таблицы'));
+        }, 15000);
+
+        function cleanup() {
+          clearTimeout(timer);
+          delete window[cbName];
+          if (script.parentNode) script.parentNode.removeChild(script);
+        }
+
+        window[cbName] = function(data) {
+          cleanup();
+          resolve(data);
+        };
+
+        script.onerror = function() {
+          cleanup();
+          reject(new Error('Не удалось загрузить скрипт Google'));
+        };
+
+        const qs = new URLSearchParams(params);
+        qs.set('callback', cbName);
+        script.src = `${SCRIPT_URL}?${qs.toString()}`;
+        document.body.appendChild(script);
+      });
+    }
 
     function parseNum(str) {
       return parseFloat((str || '').replace(',', '.').replace(/\s+/g, '')) || 0;
@@ -292,10 +412,12 @@
       }
     }
 
+    [weightEl, priceEl, nameEl, addressEl].forEach(el => {
+      el.addEventListener('input', updateClearButtons);
+    });
     weightEl.addEventListener('input', recalc);
     priceEl.addEventListener('input', recalc);
 
-    // Загрузка справочника товаров при выборе магазина (сейчас подключена Лента)
     shopEl.addEventListener('change', async () => {
       const shop = shopEl.value;
       hideSuggestions();
@@ -304,9 +426,8 @@
       if (shop === 'Лента') {
         if (!catalogCache[shop]) {
           try {
-            const res = await fetch(`${SCRIPT_URL}?action=products&shop=${encodeURIComponent(shop)}`);
-            const data = await res.json();
-            if (data.status === 'ok' && Array.isArray(data.items)) {
+            const data = await callAppsScript({ action: 'products', shop: shop });
+            if (data && data.status === 'ok' && Array.isArray(data.items)) {
               catalogCache[shop] = data.items;
             }
           } catch (e) {
@@ -335,7 +456,6 @@
       const shop = shopEl.value;
       const query = nameEl.value.trim().toLowerCase();
 
-      // Если магазин не выбран или по нему ещё нет каталога — подсказок нет
       if (!shop || !catalogCache[shop] || !query) {
         hideSuggestions();
         return;
@@ -353,7 +473,7 @@
       suggestionsEl.innerHTML = matches.map((item, idx) => {
         const metaParts = [];
         if (item.weight) metaParts.push(item.weight);
-        if (item.price !== '' && item.price !== null) metaParts.push(item.price + ' ₽');
+        if (item.price) metaParts.push(item.price + ' ₽');
         if (item.perKg) metaParts.push(item.perKg + ' ₽/кг');
         if (item.perL) metaParts.push(item.perL + ' ₽/л');
         if (item.date) metaParts.push('от ' + item.date);
@@ -375,10 +495,11 @@
 
     function selectProduct(item) {
       nameEl.value = item.name;
+      updateClearButtons();
       hideSuggestions();
 
       const details = [];
-      if (item.price !== '' && item.price !== null) details.push(`${item.price} ₽`);
+      if (item.price) details.push(`${item.price} ₽`);
       if (item.weight) details.push(item.weight);
       if (item.perKg) details.push(`${item.perKg} ₽/кг`);
       if (item.perL) details.push(`${item.perL} ₽/л`);
@@ -418,20 +539,17 @@
       btn.textContent = 'Сохранение...';
       toastEl.textContent = '';
 
-      const qs = new URLSearchParams({
-        action: 'save',
-        grams: String(grams),
-        price: String(price),
-        name: name,
-        shop: shop,
-        address: address
-      });
-
       try {
-        const res = await fetch(`${SCRIPT_URL}?${qs.toString()}`);
-        const data = await res.json();
+        const data = await callAppsScript({
+          action: 'save',
+          grams: String(grams),
+          price: String(price),
+          name: name,
+          shop: shop,
+          address: address
+        });
 
-        if (data.status === 'ok') {
+        if (data && data.status === 'ok') {
           const perKg = data.pricePerKg || Math.round((price / grams) * 1000 * 100) / 100;
           saveHistory({
             name,
@@ -450,14 +568,15 @@
           priceEl.value = '';
           nameEl.value = '';
           lastPurchaseEl.style.display = 'none';
+          updateClearButtons();
           recalc();
         } else {
           toastEl.style.color = '#ff3b30';
-          toastEl.textContent = 'Ошибка таблицы: ' + (data.message || 'неизвестная ошибка');
+          toastEl.textContent = 'Ошибка таблицы: ' + ((data && data.message) || 'неизвестная ошибка');
         }
       } catch (e) {
         toastEl.style.color = '#ff3b30';
-        toastEl.textContent = 'Ошибка сети или доступа к скрипту';
+        toastEl.textContent = e.message || 'Ошибка сети или доступа к скрипту';
       } finally {
         btn.disabled = false;
         btn.textContent = 'Сохранить';
