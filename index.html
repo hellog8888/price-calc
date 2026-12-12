@@ -2,11 +2,10 @@
 <html lang="ru">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Калькулятор цены за килограмм</title>
+<title>Умный ценник</title>
 <style>
 :root{color-scheme:light;--bg:#f4f5f8;--card:white;--ink:#202838;--sub:#505c70;--line:#cbd2dd;--warm:#fff0df;--accent:#a64108;--green:#146441;--mint:#e4f7ed;--error:#ae2222}
-@media(prefers-color-scheme:dark){
-:root{color-scheme:dark;--bg:#222429;--card:#30333a;--ink:#f6f7fa;--sub:#c0c6d1;--line:#606773;--warm:#493728;--accent:#ffb777;--green:#8ce7b7;--mint:#233e35;--error:#ff9898}}
+html[data-theme=dark]{color-scheme:dark;--bg:#222429;--card:#30333a;--ink:#f6f7fa;--sub:#c0c6d1;--line:#606773;--warm:#493728;--accent:#ffb777;--green:#8ce7b7;--mint:#233e35;--error:#ff9898}
 *{box-sizing:border-box}
 body{margin:auto;padding:20px 12px 60px;max-width:744px;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
 h1{font-size:clamp(20px,4vw,27px);text-align:center;margin:0 0 16px}
@@ -38,7 +37,7 @@ label{font-weight:600;font-size:15px;display:block}
 summary,h2{font-size:18px;margin:0}
 details label{margin-top:14px}
 svg{width:20px;height:20px;vertical-align:-5px;margin-right:6px;stroke:var(--accent);fill:none;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
-#save{flex:2;background:#ff912f;border:none;color:#321b08}
+#save{background:var(--warm);border:1px solid var(--accent);color:var(--accent)}
 #status{margin-top:10px;text-align:center;color:var(--green)}
 .error,#status.error{color:var(--error)}
 #suggestions button{display:block;width:100%;text-align:left;margin-top:4px}
@@ -46,18 +45,42 @@ svg{width:20px;height:20px;vertical-align:-5px;margin-right:6px;stroke:var(--acc
 .entry{border-top:1px solid var(--line);padding:12px 0;margin-top:10px;overflow-wrap:anywhere}
 #previous,#note{margin-top:8px}
 @media(max-width:380px){body{padding:12px 8px}.quick button{font-size:12px}.grid input{padding:9px 5px}}
+.top{margin-bottom:12px}.top h1{margin:0}.top select{width:auto;margin:0;font-size:14px;padding:6px}
+.theme-field label{font-size:13px;color:var(--sub);margin:0 0 3px}
+#units,.actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#units{container-type:inline-size}
+#units button{font-size:clamp(11px,4cqi,16px);padding:2px;letter-spacing:-.02em}
+.actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.actions button{display:flex;justify-content:center;align-items:center;padding:8px 3px;min-height:48px}
+.actions svg{stroke:currentColor}
+#history{margin-top:14px}
+#count{font-size:13px;color:var(--sub);margin-left:6px}
+#list{max-height:55vh;overflow:auto}
+@media(max-width:360px){.actions button{font-size:14px}#history summary{font-size:16px}}
+#suggestions button:focus,#suggestions button:hover,#previous:not(:empty){background:var(--warm)}
+#previous:not(:empty){padding:10px;border-radius:10px}
+mark{background:var(--warm);color:var(--accent);font-weight:750}
+#suggestions button{overflow-wrap:anywhere}
+#suggestions .meta{font-weight:400}
+#suggestions>small{display:block;padding:6px}
+#previous:empty{margin:0}
+@media(max-width:360px){.top h1{font-size:17px}.top select{font-size:12px}label{font-size:14px}svg{width:16px;margin-right:4px}}
 </style>
 <body>
-<h1>Калькулятор цены за килограмм</h1>
+<div class="bar top"><h1>Умный ценник</h1><div class="theme-field"><label for="theme">Выбор темы</label><select id="theme"><option value="auto">Системная</option><option value="light">Светлая</option><option value="dark">Тёмная</option></select></div></div>
 <header aria-live="polite"><div id="caption"></div><div id="total"></div><div id="saving"></div></header>
 <main>
+<section><label for="name"><svg viewBox="0 0 24 24"><path d="M3 7l9-5 9 5v10l-9 5-9-5ZM3 7l9 5 9-5M12 12v10M8 4.5l9 5"/></svg>Название товара</label>
+<input id="name" autocomplete="off" placeholder="Поиск по всем магазинам">
+<div id="suggestions" aria-live="polite"></div><div id="previous" class="meta"></div>
+</section>
 <section>
 <div class="flex" id="units" role="group" aria-label="Единица измерения"></div>
 <div id="rows"></div>
 <button id="add">＋ Сравнить ещё</button>
 </section>
 <details id="details">
-<summary>Данные для сохранения</summary>
+<summary>Магазин и адрес</summary>
 <label for="shop"><svg viewBox="0 0 24 24"><path d="M4 10v11h16V10M2 9l2-6h16l2 6q-2 5-5 1-2 4-5 0-3 4-5 0-3 4-5-1ZM9 21v-6h6v6"/></svg>Магазин</label>
 <select id="shop">
           <option value="">— Выберите магазин —</option>
@@ -68,17 +91,14 @@ svg{width:20px;height:20px;vertical-align:-5px;margin-right:6px;stroke:var(--acc
           <option value="Агрокомплекс">Агрокомплекс</option>
           <option value="Морские деликатесы">Морские деликатесы</option>
         </select>
-<label for="name"><svg viewBox="0 0 24 24"><path d="M3 7l9-5 9 5v10l-9 5-9-5ZM3 7l9 5 9-5M12 12v10M8 4.5l9 5"/></svg>Название товара</label>
-<input id="name" autocomplete="off" placeholder="Например, пармезан">
-<div id="suggestions"></div><div id="previous" class="meta"></div>
 <label for="address"><svg viewBox="0 0 24 24"><path d="M20 10q0 5-8 12-8-7-8-12a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Адрес</label>
 <input id="address" list="addresses" placeholder="Улица и дом" autocomplete="off"><datalist id="addresses"></datalist>
 </details>
-<div class="flex"><button id="reset">Очистить</button><button id="save">Сохранить</button></div>
+<div class="actions"><button id="reset"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></svg>Очистить</button><button id="save"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 3h13l4 4v14H3V3ZM8 3v6h8V3M7 21v-8h10v8"/></svg>Сохранить</button></div>
 <div id="note"></div>
 </main>
 <div id="status" role="status"></div>
-<section id="history" hidden><h2>История расчётов</h2><div id="list"></div></section>
+<details id="history"><summary><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2"/></svg>История расчётов<span id="count"></span></summary><div id="list"></div></details>
 <script>
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzOFYGiMfOnPlSpY9Era3iTvBKV0x8LU2Zk6dwxZwE8-_IuXpC6y4iiSOenCbClEQVe/exec';
 
@@ -117,11 +137,10 @@ const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzOFYGiMfOnPlSpY9Era
     
 const $=id=>document.getElementById(id);
 const shop=$('shop'), product=$('name'), address=$('address');
-const units=['г','кг','мл','л','шт'];
-let unit=0, selected=null, catalog=[], loading=false;
-const base=()=>units[[1,1,3,3,4][unit]];
-const factor=()=>unit===0||unit===2?1000:1;
-const label=()=>['Вес','Вес','Объём','Объём','Количество'][unit];
+const units=['кг','л','шт'];
+let unit=0, selected=null;
+const base=()=>units[unit];
+const label=()=>['Вес','Объём','Кол-во'][unit];
 const money=n=>Number(n).toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2})+' ₽';
 const number=s=>/^\d+(?:[.,]\d*)?$/.test(s.trim())?Number(s.replace(',','.')):NaN;
 const rows=()=>Array.from($('rows').children);
@@ -138,6 +157,16 @@ function read(key,fallback){
 function write(key,value){
   try{localStorage.setItem(key,JSON.stringify(value));return true}catch{return false}
 }
+const saveLabel=$('save').innerHTML;
+const media=matchMedia('(prefers-color-scheme: dark)');
+const theme=$('theme');
+theme.value=read('calc_theme','auto');
+function applyTheme(){
+  document.documentElement.dataset.theme=theme.value==='auto'?(media.matches?'dark':'light'):theme.value;
+}
+theme.onchange=()=>{write('calc_theme',theme.value);applyTheme()};
+media.addEventListener('change',applyTheme);
+applyTheme();
 const historyKey='price_calc_hist';
 let records=read(historyKey,[]);
 const places=read('calc_places',{});
@@ -148,11 +177,12 @@ function restoreAddress(){
 restoreAddress();
 address.oninput=()=>{places[shop.value]=address.value;write('calc_places',places)};
 shop.onchange=()=>{
-  write('calc_shop',shop.value);restoreAddress(); $('previous').textContent='';suggest();
+  write('calc_shop',shop.value);restoreAddress();
 };
 function renderHistory(){
-  $('history').hidden=!records.length;
+  $('count').textContent=String(records.length);
   $('list').replaceChildren();
+  if(!records.length)$('list').append(element('p','Здесь появятся сохранённые расчёты.','meta'));
   $('addresses').replaceChildren(...Array.from(new Set(records.map(r=>r.address).filter(Boolean)),a=>new Option(a,a)));
   for(const r of records){
     const row=element('div','','entry'), bar=element('div','','bar');
@@ -161,38 +191,89 @@ function renderHistory(){
     $('list').append(row);
   }
 }
-function suggest(){
-  const box=$('suggestions'), q=product.value.trim().toLowerCase();
-  box.replaceChildren();
-  if(!q||document.activeElement!==product)return;
-  if(shop.value==='Лента'&&!loading&&!catalog.length){
-    loading=true;
-    callAppsScript({action:'products',shop:'Лента'}).then(data=>{
-      if(Array.isArray(data?.items)){catalog=data.items;suggest()}
-    }).catch(()=>{}).finally(()=>loading=false);
+const catalogs=new Map();
+let fetching=false,failed=[],lastLoad=0,openSearch=false;
+const norm=v=>String(v||'').trim().toLowerCase().replaceAll('ё','е');
+const box=$('suggestions');
+function stamp(item){
+  const m=String(item.date||item.time||'').match(/^(\d\d?)\.(\d\d?)\.(\d{2,4})(?:,? (\d+):(\d+))?/);
+  if(!m)return 0;
+  return Date.UTC(+m[3]+(m[3].length===2?2000:0),m[2]-1,+m[1],+m[4]||0,+m[5]||0);
+}
+function rub(v){
+  const n=number(String(v).replace(/[\s₽]/g,''));
+  return Number.isFinite(n)?money(n):String(v);
+}
+async function loadCatalogs(){
+  if(fetching||Date.now()-lastLoad<(failed.length?30000:300000))return;
+  fetching=true;failed=[];
+  const queue=Array.from(shop.options,o=>o.value).filter(Boolean);
+  async function worker(){
+    while(queue.length){
+      const store=queue.shift();
+      try{
+        const data=await callAppsScript({action:'products',shop:store});
+        if(data?.status!=='ok'||!Array.isArray(data.items))throw Error();
+        catalogs.set(store,data.items.map(item=>({...item,shop:store})));
+      }catch{failed.push(store)}
+      suggest();
+    }
   }
+  await Promise.all([worker(),worker(),worker()]);
+  lastLoad=Date.now();fetching=false;suggest();
+}
+function suggest(){
+  const q=norm(product.value);
+  if(!openSearch||document.activeElement!==product)return;
+  box.replaceChildren();
+  if(!q)return;
   const seen=new Set();
-  for(const item of [...records,...(shop.value==='Лента'?catalog:[])]){
-    const key=item.name?.toLowerCase();
-    if(!key?.includes(q)||seen.has(key))continue;
+  const matches=records.concat(...catalogs.values()).filter(r=>norm(r.name).includes(q))
+    .sort((a,b)=>Number(norm(b.name).startsWith(q))-Number(norm(a.name).startsWith(q))||stamp(b)-stamp(a));
+  for(const item of matches){
+    const key=JSON.stringify([norm(item.name),item.shop,item.amount||item.weight||item.grams]);
+    if(seen.has(key))continue;
     seen.add(key);
-    const info=[item.amount||item.weight,item.price&&item.price+' ₽',item.perKg&&money(item.perKg)+'/'+(item.base||'кг'),item.perL&&item.perL+' ₽/л',item.shop,item.date||item.time].filter(Boolean).join(' · ');
-    const btn=element('button',item.name);
-    btn.append(element('div',info,'meta'));
-    btn.onclick=()=>{product.value=item.name;box.replaceChildren();$('previous').textContent=info?'Последняя цена · '+info:''};
+    const info=[item.shop,item.amount||item.weight||(item.grams?item.grams+' г/мл':item.qty),
+      item.price&&rub(item.price),item.perKg&&rub(item.perKg)+'/'+(item.base||'кг'),
+      item.perL&&rub(item.perL)+'/л',item.date||item.time].filter(Boolean).join(' · ');
+    const btn=element('button',''),name=String(item.name).trim(),i=norm(name).indexOf(q);
+    btn.append(name.slice(0,i),element('mark',name.slice(i,i+q.length)),name.slice(i+q.length),element('div',info,'meta'));
+    btn.onclick=()=>{product.value=name;closeSearch();$('previous').textContent='Прошлая покупка · '+info};
     box.append(btn);if(seen.size===12)break;
   }
+  if(fetching)box.append(element('small','Загружаем покупки…'));
+  else if(!seen.size)box.append(element('small','В доступной истории совпадений нет'));
+  if(failed.length)box.append(element('small','Не удалось обновить: '+failed.join(', ')));
 }
-product.oninput=()=>{$('previous').textContent='';suggest()};
-product.onfocus=suggest;
-document.addEventListener('click',e=>{if(e.target!==product)$('suggestions').replaceChildren()});
-product.onkeydown=e=>{if(e.key==='Escape')$('suggestions').replaceChildren()};
+function closeSearch(){openSearch=false;box.replaceChildren()}
+function startSearch(){openSearch=true;if(norm(product.value))loadCatalogs();suggest()}
+product.oninput=()=>{$('previous').textContent='';startSearch()};
+product.onfocus=product.onclick=startSearch;
+document.addEventListener('click',e=>{if(e.target!==product&&!box.contains(e.target))closeSearch()});
+document.addEventListener('keydown',e=>{
+  if(e.target!==product&&!box.contains(e.target))return;
+  if(e.key==='Escape'){product.focus();closeSearch()}
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+    e.preventDefault();
+    const opts=[product,...box.querySelectorAll('button')];
+    opts[(opts.indexOf(e.target)+(e.key==='ArrowDown'?1:-1)+opts.length)%opts.length]?.focus();
+  }
+});
 function configure(row){
-  row.querySelector('span').textContent=label()+', '+units[unit];
-  row.qty.placeholder=['350','0,35','500','0,5','1'][unit];
-  const presets=unit===4?[1,2,4,6,10,12]:[100,200,250,500,900,1000].map(x=>x*factor()/1000);
+  row.querySelector('span').innerHTML=['<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 9h16l2 12H2ZM9 6a3 3 0 1 1 6 0 3 3 0 1 1-6 0"/></svg>', '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2Q5 11 5 15a7 7 0 0 0 14 0Q19 11 12 2Z"/></svg>', '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v7H3ZM14 3h7v7h-7ZM3 14h7v7H3ZM14 14h7v7h-7Z"/></svg>'][unit]+label()+', '+units[unit];
+  const counts=new Map();
+  for(const item of records){
+    if(item.base!==base())continue;
+    const value=Number(item.grams)/(unit===2?1:1000);
+    if(value>0&&Number.isFinite(value)&&Math.abs(value*1000-Math.round(value*1000))<1e-7)
+      counts.set(value,(counts.get(value)||0)+1);
+  }
+  const defaults=[[.2,.25,.5,1],[.2,.5,1,1.5],[1,2,6,10]][unit];
+  const popular=[...counts.keys()].sort((a,b)=>counts.get(b)-counts.get(a));
+  const presets=[...new Set([...popular,...defaults])].slice(0,4).sort((a,b)=>a-b);
   row.querySelector('.quick').replaceChildren(...presets.map(n=>{
-    const b=element('button',String(n).replace('.',','));
+    const b=element('button',unit===2||Number.isInteger(n)?String(n):n.toFixed(3).replace('.',','));
     b.onclick=()=>{row.qty.value=b.textContent;update();row.price.focus();row.price.select()};
     return b;
   }));
@@ -203,7 +284,7 @@ function addRow(focus=true){
     <div class="bar"><strong></strong><button class="remove">Убрать</button></div>
     <div class="grid">
       <label><span></span><input type="search" inputmode="decimal" autocomplete="off"></label>
-      <label>Цена, ₽<input type="search" inputmode="decimal" autocomplete="off" placeholder="390"></label>
+      <label><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h10l9 9-10 10-9-9ZM8 7a1 1 0 1 0 0 2 1 1 0 1 0 0-2Z"/></svg>Цена, ₽<input type="search" inputmode="decimal" autocomplete="off"></label>
     </div>
     <div class="flex quick"></div>
     <div class="error" role="alert"></div>
@@ -219,9 +300,9 @@ function update(force=false){
   const all=rows(), multi=all.length>1;
   all.forEach((r,i)=>{
     const q=number(r.qty.value), p=number(r.price.value);
-    const rate=p*factor()/q;
+    const rate=p/q;
     const err=(!(q>0)||!Number.isFinite(q))?(force||r.qty.value?'Введите '+label().toLowerCase()+' больше нуля':''):
-      unit===4&&!Number.isSafeInteger(q)?'Введите целое количество':
+      unit===2&&!Number.isSafeInteger(q)?'Введите целое количество':
       !(p>0)||!Number.isFinite(rate)?(force||r.price.value?'Введите цену больше нуля':''):'';
     r.rate=!err&&q>0&&p>0&&Number.isFinite(rate)?rate:null;
     r.querySelector('.error').textContent=err;
@@ -246,26 +327,21 @@ function update(force=false){
   });
   $('caption').textContent=(valid.length>1?'Лучшая цена':'Цена')+' за 1 '+base();
   $('total').textContent=best?money(best.rate):'—';
-  $('saving').textContent=next?'Экономия '+pct(next)+' по сравнению с вариантом №'+(all.indexOf(next)+1):valid.length>1?'Цены совпадают':best&&unit!==4?money(best.rate/10)+' за 100 '+(unit<2?'г':'мл'):'';
-  $('note').textContent=[multi&&chosen?'Для записи выбран вариант №'+(all.indexOf(chosen)+1)+'.':'',unit===4?'Штуки сохраняются только на этом устройстве.':''].filter(Boolean).join(' ');
+  $('saving').textContent=next?'Экономия '+pct(next)+' по сравнению с вариантом №'+(all.indexOf(next)+1):valid.length>1?'Цены совпадают':'';
+  $('note').textContent=[multi&&chosen?'Для записи выбран вариант №'+(all.indexOf(chosen)+1)+'.':'',unit===2?'Штуки сохраняются только на этом устройстве.':''].filter(Boolean).join(' ');
   return chosen;
 }
 function changeUnit(i){
   if(i!==unit){
-    const same=Math.floor(i/2)===Math.floor(unit/2);
-    if(!same&&rows().length>1&&rows().some(r=>r.qty.value)&&!confirm('Сменить единицу для всех вариантов? Числа останутся прежними.'))return;
-    const old=factor();unit=i;
-    for(const r of rows()){
-      const q=number(r.qty.value);
-      if(same&&Number.isFinite(q))r.qty.value=String(Number((q*factor()/old).toPrecision(12))).replace('.',',');
-      configure(r);
-    }
+    if(rows().length>1&&rows().some(r=>r.qty.value)&&!confirm('Сменить единицу для всех вариантов? Числа останутся прежними.'))return;
+    unit=i;
+    rows().forEach(configure);
   }
   Array.from($('units').children).forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
   message('');update();
 }
 units.forEach((u,i)=>{
-  const b=element('button',u);b.onclick=()=>changeUnit(i);$('units').append(b);
+  const b=element('button',['Килограммы','Литры','Штуки'][i]);b.onclick=()=>changeUnit(i);$('units').append(b);
 });
 function reset(){
   selected=null; $('rows').replaceChildren();product.value='';
@@ -281,26 +357,26 @@ $('save').onclick=async()=>{
   const row=update(true);
   if(!row){rows()[0].qty.focus();return}
   if(!product.value.trim()){
-    $('details').open=true;product.focus();message('Укажите название товара',true);return;
+    product.focus();message('Укажите название товара',true);return;
   }
   const q=number(row.qty.value), price=number(row.price.value);
-  const grams=unit===4?q:Number((q*1000/factor()).toPrecision(12));
+  const grams=unit===2?q:Number((q*1000).toPrecision(12));
   const entry={name:product.value.trim(),price,shop:shop.value,address:address.value.trim(),
     amount:row.qty.value+' '+units[unit],base:base(),grams,perKg:row.rate,time:new Date().toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'})};
   document.querySelector('main').inert=true;
   $('save').textContent='Сохранение…';message('');
   try{
-    if(unit!==4){
+    if(unit!==2){
       const data=await callAppsScript({action:'save',grams,price,name:entry.name,shop:entry.shop,address:entry.address,unit:units[unit],base:entry.base});
       if(data?.status!=='ok')throw Error(data?.message||'Таблица не подтвердила запись');
     }
-    const list=[entry,...records].slice(0,20);
+    const list=[entry,...records].slice(0,1000);
     const local=write(historyKey,list);
-    if(!local&&unit===4)throw Error('Не удалось сохранить на устройстве');
+    if(!local&&unit===2)throw Error('Не удалось сохранить на устройстве');
     records=list;renderHistory();reset();
-    message((unit===4?'Сохранено на устройстве':'Сохранено в таблице')+' · '+entry.name+' · '+money(entry.perKg)+'/'+entry.base+(local?'':' · История на устройстве недоступна'),!local);
+    message((unit===2?'Сохранено на устройстве':'Сохранено в таблице')+' · '+entry.name+' · '+money(entry.perKg)+'/'+entry.base+(local?'':' · История на устройстве недоступна'),!local);
   }catch(e){message(e.message,true)}
-  finally{document.querySelector('main').inert=false;$('save').textContent='Сохранить'}
+  finally{document.querySelector('main').inert=false;$('save').innerHTML=saveLabel}
 };
 renderHistory();reset();changeUnit(0);
 </script>
