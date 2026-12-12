@@ -1,274 +1,65 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Цена за кг" />
-  <title>Калькулятор цена за килограмм</title>
-  <style>
-    :root {
-      --bg: #f2f2f7;
-      --card: #ffffff;
-      --text: #1c1c1e;
-      --muted: #8e8e93;
-      --accent: #007aff;
-      --green: #34c759;
-      --border: #d1d1d6;
-    }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
-      margin: 0;
-      padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 24px);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-    }
-    h1 {
-      text-align: center;
-      font-size: 26px;
-      line-height: 1.2;
-      font-weight: 700;
-      margin: 0 0 14px;
-      color: var(--text);
-    }
-    .result-box {
-      text-align: center;
-      padding: 14px;
-      background: #eef6ff;
-      border-radius: 16px;
-      margin-bottom: 14px;
-      box-shadow: 0 2px 10px rgba(0, 122, 255, 0.08);
-    }
-    .result-label {
-      font-size: 16px;
-      color: var(--accent);
-      font-weight: 700;
-    }
-    .result-value {
-      font-size: 36px;
-      font-weight: 800;
-      color: var(--accent);
-      margin-top: 2px;
-    }
-    .card {
-      background: var(--card);
-      border-radius: 18px;
-      padding: 16px;
-      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
-      margin-bottom: 14px;
-    }
-    .field {
-      margin-bottom: 14px;
-      position: relative;
-    }
-    .field:last-child { margin-bottom: 0; }
-    label {
-      display: block;
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text);
-      margin-bottom: 6px;
-    }
-    .sub-caption {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 4px;
-      padding-left: 2px;
-    }
-    .input-wrap {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-    input, select {
-      width: 100%;
-      font-size: 17px;
-      padding: 12px 36px 12px 14px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: #fafafa;
-      color: var(--text);
-      outline: none;
-      appearance: none;
-      -webkit-appearance: none;
-    }
-    input:focus, select:focus {
-      border-color: var(--accent);
-      background: #ffffff;
-    }
-    .clear-x {
-      position: absolute;
-      right: 10px;
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      border: none;
-      background: #d1d1d6;
-      color: #ffffff;
-      font-size: 14px;
-      line-height: 1;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      padding: 0;
-    }
-    .clear-x.visible { display: flex; }
-    .select-wrap { position: relative; }
-    .select-wrap::after {
-      content: "▾";
-      position: absolute;
-      right: 14px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--muted);
-      font-size: 16px;
-      pointer-events: none;
-    }
-    .row {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    .col { flex: 1; }
-    .suggestions {
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: 100%;
-      margin-top: 4px;
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
-      max-height: 220px;
-      overflow-y: auto;
-      z-index: 50;
-      display: none;
-    }
-    .suggestion-item {
-      padding: 10px 14px;
-      border-bottom: 1px solid #f2f2f7;
-      cursor: pointer;
-    }
-    .suggestion-item:last-child { border-bottom: none; }
-    .suggestion-item:active { background: #eef6ff; }
-    .suggestion-title {
-      font-size: 15px;
-      font-weight: 500;
-      color: var(--text);
-    }
-    .suggestion-meta {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-    .last-purchase {
-      display: none;
-      background: #f8f9fa;
-      border: 1px solid #e5e5ea;
-      border-radius: 12px;
-      padding: 10px 14px;
-      margin-bottom: 14px;
-      font-size: 14px;
-      color: var(--text);
-    }
-    .last-purchase-title {
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 3px;
-    }
-    .last-purchase-price {
-      font-weight: 700;
-      font-size: 16px;
-      color: var(--text);
-    }
-    .actions-row {
-      display: flex;
-      gap: 10px;
-      margin-top: 14px;
-    }
-    .submit-btn {
-      flex: 2;
-      padding: 14px;
-      font-size: 17px;
-      font-weight: 600;
-      color: var(--text);
-      background: transparent;
-      border: 1.5px solid var(--border);
-      border-radius: 14px;
-      cursor: pointer;
-    }
-    .reset-btn {
-      flex: 1;
-      padding: 14px;
-      font-size: 16px;
-      font-weight: 500;
-      color: var(--muted);
-      background: #f8f9fa;
-      border: 1.5px solid #e5e5ea;
-      border-radius: 14px;
-      cursor: pointer;
-    }
-    .submit-btn:active, .reset-btn:active {
-      background: #f2f2f7;
-      border-color: #aeaeb2;
-    }
-    .submit-btn:disabled { opacity: 0.5; }
-    .toast {
-      text-align: center;
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--green);
-      margin-top: 10px;
-      min-height: 20px;
-    }
-    .history-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 0;
-      border-bottom: 1px solid #e5e5ea;
-      font-size: 14px;
-    }
-    .history-item:last-child { border-bottom: none; }
-    .history-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
-  </style>
-</head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Калькулятор цены за килограмм</title>
+<style>
+:root{color-scheme:light;--bg:#f4f5f8;--card:white;--ink:#202838;--sub:#505c70;--line:#cbd2dd;--warm:#fff0df;--accent:#a64108;--green:#146441;--mint:#e4f7ed;--error:#ae2222}
+@media(prefers-color-scheme:dark){
+:root{color-scheme:dark;--bg:#222429;--card:#30333a;--ink:#f6f7fa;--sub:#c0c6d1;--line:#606773;--warm:#493728;--accent:#ffb777;--green:#8ce7b7;--mint:#233e35;--error:#ff9898}}
+*{box-sizing:border-box}
+body{margin:auto;padding:20px 12px 60px;max-width:744px;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+h1{font-size:clamp(20px,4vw,27px);text-align:center;margin:0 0 16px}
+section,details,header{padding:clamp(12px,3vw,22px);background:var(--card);border-radius:20px;margin-bottom:12px;box-shadow:0 3px 14px #131c3210}
+header{text-align:center;background:var(--warm);color:var(--accent);font-weight:600;overflow-wrap:anywhere}
+#total{font-size:clamp(28px,6vw,42px);font-weight:750;letter-spacing:-.04em}
+small,.meta,#note{font-size:14px;color:var(--sub)}
+button,input,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:11px;min-height:44px;min-width:0;padding:8px}
+input,select{width:100%;margin-top:5px;font-weight:400;padding:11px}
+input::placeholder{color:var(--sub)}
+button,summary{cursor:pointer;font-weight:600}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.6}
+:focus-visible{outline:3px solid #498adf;outline-offset:2px}
+.flex,.grid,.bar{display:flex;align-items:center;gap:8px}
+.flex>*,.grid>*{flex:1;min-width:0}
+.bar{justify-content:space-between;flex-wrap:wrap}
+#units{background:var(--bg);padding:4px;border-radius:14px;gap:2px}
+#units button{background:transparent;border:0}
+#units [aria-pressed=true]{background:var(--card);box-shadow:0 2px 6px #0002;color:var(--accent)}
+article{margin:14px 0}
+article.best{background:var(--mint);color:var(--green);padding:10px;border-radius:14px}
+label{font-weight:600;font-size:15px;display:block}
+.grid{align-items:flex-start}
+.grid input{font-size:19px;color:var(--ink)}
+.quick{margin-top:9px;gap:4px}
+.quick button{padding:0;font-size:14px}
+#add{width:100%;background:var(--warm);color:var(--accent);border:0}
+summary,h2{font-size:18px;margin:0}
+details label{margin-top:14px}
+svg{width:20px;height:20px;vertical-align:-5px;margin-right:6px;stroke:var(--accent);fill:none;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+#save{flex:2;background:#ff912f;border:none;color:#321b08}
+#status{margin-top:10px;text-align:center;color:var(--green)}
+.error,#status.error{color:var(--error)}
+#suggestions button{display:block;width:100%;text-align:left;margin-top:4px}
+#suggestions{max-height:210px;overflow:auto}
+.entry{border-top:1px solid var(--line);padding:12px 0;margin-top:10px;overflow-wrap:anywhere}
+#previous,#note{margin-top:8px}
+@media(max-width:380px){body{padding:12px 8px}.quick button{font-size:12px}.grid input{padding:9px 5px}}
+</style>
 <body>
-  <h1>Калькулятор цена за килограмм</h1>
-
-  <div class="result-box">
-    <div class="result-label">Стоимость за 1 кг / 1 л</div>
-    <div class="result-value" id="unit-price">0 ₽</div>
-  </div>
-
-  <div class="card">
-    <div class="row">
-      <div class="col">
-        <label for="weight">Укажите вес / объем</label>
-        <div class="input-wrap">
-          <input id="weight" type="text" inputmode="decimal" placeholder="350" />
-          <button type="button" class="clear-x" data-for="weight" aria-label="Очистить вес">×</button>
-        </div>
-        <div class="sub-caption">грамм / миллилитры</div>
-      </div>
-      <div class="col">
-        <label for="price">Цена</label>
-        <div class="input-wrap">
-          <input id="price" type="text" inputmode="decimal" placeholder="390" />
-          <button type="button" class="clear-x" data-for="price" aria-label="Очистить цену">×</button>
-        </div>
-        <div class="sub-caption">рубль</div>
-      </div>
-    </div>
-
-    <div class="field">
-      <label for="shop">Магазин</label>
-      <div class="select-wrap">
-        <select id="shop">
+<h1>Калькулятор цены за килограмм</h1>
+<header aria-live="polite"><div id="caption"></div><div id="total"></div><div id="saving"></div></header>
+<main>
+<section>
+<div class="flex" id="units" role="group" aria-label="Единица измерения"></div>
+<div id="rows"></div>
+<button id="add">＋ Сравнить ещё</button>
+</section>
+<details id="details">
+<summary>Данные для сохранения</summary>
+<label for="shop"><svg viewBox="0 0 24 24"><path d="M4 10v11h16V10M2 9l2-6h16l2 6q-2 5-5 1-2 4-5 0-3 4-5 0-3 4-5-1ZM9 21v-6h6v6"/></svg>Магазин</label>
+<select id="shop">
           <option value="">— Выберите магазин —</option>
           <option value="Лента">Лента</option>
           <option value="Табрис">Табрис</option>
@@ -277,93 +68,19 @@
           <option value="Агрокомплекс">Агрокомплекс</option>
           <option value="Морские деликатесы">Морские деликатесы</option>
         </select>
-      </div>
-    </div>
-
-    <div class="field" id="name-field">
-      <label for="name">Название товара</label>
-      <div class="input-wrap">
-        <input id="name" placeholder="Введите название товара" autocomplete="off" />
-        <button type="button" class="clear-x" data-for="name" aria-label="Очистить название">×</button>
-      </div>
-      <div class="suggestions" id="suggestions"></div>
-    </div>
-
-    <div class="field">
-      <label for="address">Адрес</label>
-      <div class="input-wrap">
-        <input id="address" list="saved-addresses" placeholder="Например: ул. Автолюбителей, 52/3" autocomplete="off" />
-        <button type="button" class="clear-x" data-for="address" aria-label="Очистить адрес">×</button>
-      </div>
-      <datalist id="saved-addresses"></datalist>
-    </div>
-
-    <div class="last-purchase" id="last-purchase">
-      <div class="last-purchase-title">Цена последней покупки</div>
-      <div class="last-purchase-price" id="last-purchase-val"></div>
-    </div>
-
-    <div class="actions-row">
-      <button type="button" class="reset-btn" onclick="clearAllFields()">Очистить</button>
-      <button type="button" class="submit-btn" id="send-btn" onclick="sendToSheet()">Сохранить</button>
-    </div>
-    <div class="toast" id="toast"></div>
-  </div>
-
-  <div class="card" id="history-card" style="display:none;">
-    <label style="font-size:13px; color:var(--muted);">Последние записи на телефоне</label>
-    <div id="history-list"></div>
-  </div>
-
-  <script>
-    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzOFYGiMfOnPlSpY9Era3iTvBKV0x8LU2Zk6dwxZwE8-_IuXpC6y4iiSOenCbClEQVe/exec';
-
-    const weightEl = document.getElementById('weight');
-    const priceEl = document.getElementById('price');
-    const shopEl = document.getElementById('shop');
-    const nameEl = document.getElementById('name');
-    const addressEl = document.getElementById('address');
-    const suggestionsEl = document.getElementById('suggestions');
-    const lastPurchaseEl = document.getElementById('last-purchase');
-    const lastPurchaseValEl = document.getElementById('last-purchase-val');
-    const unitPriceEl = document.getElementById('unit-price');
-    const toastEl = document.getElementById('toast');
-
-    let catalogCache = {};
-
-    function updateClearButtons() {
-      document.querySelectorAll('.clear-x').forEach(btn => {
-        const input = document.getElementById(btn.dataset.for);
-        btn.classList.toggle('visible', Boolean(input && input.value.length > 0));
-      });
-    }
-
-    document.querySelectorAll('.clear-x').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const input = document.getElementById(btn.dataset.for);
-        if (!input) return;
-        input.value = '';
-        updateClearButtons();
-        if (btn.dataset.for === 'weight' || btn.dataset.for === 'price') recalc();
-        if (btn.dataset.for === 'name') {
-          hideSuggestions();
-          lastPurchaseEl.style.display = 'none';
-        }
-        input.focus();
-      });
-    });
-
-    function clearAllFields() {
-      weightEl.value = '';
-      priceEl.value = '';
-      nameEl.value = '';
-      addressEl.value = '';
-      hideSuggestions();
-      lastPurchaseEl.style.display = 'none';
-      toastEl.textContent = '';
-      updateClearButtons();
-      recalc();
-    }
+<label for="name"><svg viewBox="0 0 24 24"><path d="M3 7l9-5 9 5v10l-9 5-9-5ZM3 7l9 5 9-5M12 12v10M8 4.5l9 5"/></svg>Название товара</label>
+<input id="name" autocomplete="off" placeholder="Например, пармезан">
+<div id="suggestions"></div><div id="previous" class="meta"></div>
+<label for="address"><svg viewBox="0 0 24 24"><path d="M20 10q0 5-8 12-8-7-8-12a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Адрес</label>
+<input id="address" list="addresses" placeholder="Улица и дом" autocomplete="off"><datalist id="addresses"></datalist>
+</details>
+<div class="flex"><button id="reset">Очистить</button><button id="save">Сохранить</button></div>
+<div id="note"></div>
+</main>
+<div id="status" role="status"></div>
+<section id="history" hidden><h2>История расчётов</h2><div id="list"></div></section>
+<script>
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzOFYGiMfOnPlSpY9Era3iTvBKV0x8LU2Zk6dwxZwE8-_IuXpC6y4iiSOenCbClEQVe/exec';
 
     function callAppsScript(params) {
       return new Promise((resolve, reject) => {
@@ -397,224 +114,195 @@
       });
     }
 
-    function parseNum(str) {
-      return parseFloat((str || '').replace(',', '.').replace(/\s+/g, '')) || 0;
+    
+const $=id=>document.getElementById(id);
+const shop=$('shop'), product=$('name'), address=$('address');
+const units=['г','кг','мл','л','шт'];
+let unit=0, selected=null, catalog=[], loading=false;
+const base=()=>units[[1,1,3,3,4][unit]];
+const factor=()=>unit===0||unit===2?1000:1;
+const label=()=>['Вес','Вес','Объём','Объём','Количество'][unit];
+const money=n=>Number(n).toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2})+' ₽';
+const number=s=>/^\d+(?:[.,]\d*)?$/.test(s.trim())?Number(s.replace(',','.')):NaN;
+const rows=()=>Array.from($('rows').children);
+function element(tag,text,cls=''){
+  const el=document.createElement(tag);
+  el.textContent=text; el.className=cls; return el;
+}
+function message(text,error=false){
+  $('status').textContent=text; $('status').classList.toggle('error',error);
+}
+function read(key,fallback){
+  try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}
+}
+function write(key,value){
+  try{localStorage.setItem(key,JSON.stringify(value));return true}catch{return false}
+}
+const historyKey='price_calc_hist';
+let records=read(historyKey,[]);
+const places=read('calc_places',{});
+shop.value=read('calc_shop',records[0]?.shop||'');
+function restoreAddress(){
+  address.value=places[shop.value]??records.find(r=>r.shop===shop.value)?.address??'';
+}
+restoreAddress();
+address.oninput=()=>{places[shop.value]=address.value;write('calc_places',places)};
+shop.onchange=()=>{
+  write('calc_shop',shop.value);restoreAddress(); $('previous').textContent='';suggest();
+};
+function renderHistory(){
+  $('history').hidden=!records.length;
+  $('list').replaceChildren();
+  $('addresses').replaceChildren(...Array.from(new Set(records.map(r=>r.address).filter(Boolean)),a=>new Option(a,a)));
+  for(const r of records){
+    const row=element('div','','entry'), bar=element('div','','bar');
+    bar.append(element('strong',r.name),element('strong',money(r.perKg)+'/'+(r.base||'кг')));
+    row.append(bar,element('div',[r.amount||r.grams+' г/мл',money(r.price),r.shop,r.address,r.time].filter(Boolean).join(' · '),'meta'));
+    $('list').append(row);
+  }
+}
+function suggest(){
+  const box=$('suggestions'), q=product.value.trim().toLowerCase();
+  box.replaceChildren();
+  if(!q||document.activeElement!==product)return;
+  if(shop.value==='Лента'&&!loading&&!catalog.length){
+    loading=true;
+    callAppsScript({action:'products',shop:'Лента'}).then(data=>{
+      if(Array.isArray(data?.items)){catalog=data.items;suggest()}
+    }).catch(()=>{}).finally(()=>loading=false);
+  }
+  const seen=new Set();
+  for(const item of [...records,...(shop.value==='Лента'?catalog:[])]){
+    const key=item.name?.toLowerCase();
+    if(!key?.includes(q)||seen.has(key))continue;
+    seen.add(key);
+    const info=[item.amount||item.weight,item.price&&item.price+' ₽',item.perKg&&money(item.perKg)+'/'+(item.base||'кг'),item.perL&&item.perL+' ₽/л',item.shop,item.date||item.time].filter(Boolean).join(' · ');
+    const btn=element('button',item.name);
+    btn.append(element('div',info,'meta'));
+    btn.onclick=()=>{product.value=item.name;box.replaceChildren();$('previous').textContent=info?'Последняя цена · '+info:''};
+    box.append(btn);if(seen.size===12)break;
+  }
+}
+product.oninput=()=>{$('previous').textContent='';suggest()};
+product.onfocus=suggest;
+document.addEventListener('click',e=>{if(e.target!==product)$('suggestions').replaceChildren()});
+product.onkeydown=e=>{if(e.key==='Escape')$('suggestions').replaceChildren()};
+function configure(row){
+  row.querySelector('span').textContent=label()+', '+units[unit];
+  row.qty.placeholder=['350','0,35','500','0,5','1'][unit];
+  const presets=unit===4?[1,2,4,6,10,12]:[100,200,250,500,900,1000].map(x=>x*factor()/1000);
+  row.querySelector('.quick').replaceChildren(...presets.map(n=>{
+    const b=element('button',String(n).replace('.',','));
+    b.onclick=()=>{row.qty.value=b.textContent;update();row.price.focus();row.price.select()};
+    return b;
+  }));
+}
+function addRow(focus=true){
+  const row=element('article','');
+  row.innerHTML=`
+    <div class="bar"><strong></strong><button class="remove">Убрать</button></div>
+    <div class="grid">
+      <label><span></span><input type="search" inputmode="decimal" autocomplete="off"></label>
+      <label>Цена, ₽<input type="search" inputmode="decimal" autocomplete="off" placeholder="390"></label>
+    </div>
+    <div class="flex quick"></div>
+    <div class="error" role="alert"></div>
+    <div class="bar"><b></b><button class="choose"></button></div>`;
+  [row.qty,row.price]=row.querySelectorAll('input');
+  row.oninput=()=>{message('');update()};
+  row.querySelector('.remove').onclick=()=>{row.remove();update()};
+  row.querySelector('.choose').onclick=()=>{selected=row;update()};
+  $('rows').append(row);configure(row);update();
+  if(focus)row.qty.focus();
+}
+function update(force=false){
+  const all=rows(), multi=all.length>1;
+  all.forEach((r,i)=>{
+    const q=number(r.qty.value), p=number(r.price.value);
+    const rate=p*factor()/q;
+    const err=(!(q>0)||!Number.isFinite(q))?(force||r.qty.value?'Введите '+label().toLowerCase()+' больше нуля':''):
+      unit===4&&!Number.isSafeInteger(q)?'Введите целое количество':
+      !(p>0)||!Number.isFinite(rate)?(force||r.price.value?'Введите цену больше нуля':''):'';
+    r.rate=!err&&q>0&&p>0&&Number.isFinite(rate)?rate:null;
+    r.querySelector('.error').textContent=err;
+    r.querySelector('strong').textContent=multi?'Вариант '+(i+1):'';
+    r.querySelector('.remove').hidden=!multi;
+  });
+  const valid=all.filter(r=>r.rate).sort((a,b)=>a.rate-b.rate);
+  const best=valid[0], equal=r=>Math.abs(r.rate-best.rate)<1e-9;
+  const next=valid.find(r=>!equal(r));
+  const pct=r=>((1-best.rate/r.rate)*100).toLocaleString('ru-RU',{maximumFractionDigits:2})+'%';
+  if(!valid.includes(selected))selected=null;
+  const chosen=selected||best;
+  all.forEach(r=>{
+    const win=valid.length>1&&r.rate&&equal(r);
+    r.classList.toggle('best',!!win);
+    r.querySelector('strong').textContent+=win?(valid.filter(equal).length>1?' · Одинаковая цена':' · Выгоднее'):'';
+    r.querySelector('b').textContent=multi&&r.rate?money(r.rate)+'/'+base():'';
+    const b=r.querySelector('.choose');
+    b.hidden=!multi||!r.rate;
+    b.textContent=r===chosen?'✓ Для записи':'Выбрать';
+    b.setAttribute('aria-pressed',String(r===chosen));
+  });
+  $('caption').textContent=(valid.length>1?'Лучшая цена':'Цена')+' за 1 '+base();
+  $('total').textContent=best?money(best.rate):'—';
+  $('saving').textContent=next?'Экономия '+pct(next)+' по сравнению с вариантом №'+(all.indexOf(next)+1):valid.length>1?'Цены совпадают':best&&unit!==4?money(best.rate/10)+' за 100 '+(unit<2?'г':'мл'):'';
+  $('note').textContent=[multi&&chosen?'Для записи выбран вариант №'+(all.indexOf(chosen)+1)+'.':'',unit===4?'Штуки сохраняются только на этом устройстве.':''].filter(Boolean).join(' ');
+  return chosen;
+}
+function changeUnit(i){
+  if(i!==unit){
+    const same=Math.floor(i/2)===Math.floor(unit/2);
+    if(!same&&rows().length>1&&rows().some(r=>r.qty.value)&&!confirm('Сменить единицу для всех вариантов? Числа останутся прежними.'))return;
+    const old=factor();unit=i;
+    for(const r of rows()){
+      const q=number(r.qty.value);
+      if(same&&Number.isFinite(q))r.qty.value=String(Number((q*factor()/old).toPrecision(12))).replace('.',',');
+      configure(r);
     }
-
-    function recalc() {
-      const grams = parseNum(weightEl.value);
-      const price = parseNum(priceEl.value);
-      if (grams > 0 && price > 0) {
-        const perKg = (price / grams) * 1000;
-        unitPriceEl.textContent = perKg.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₽';
-      } else {
-        unitPriceEl.textContent = '0 ₽';
-      }
+  }
+  Array.from($('units').children).forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+  message('');update();
+}
+units.forEach((u,i)=>{
+  const b=element('button',u);b.onclick=()=>changeUnit(i);$('units').append(b);
+});
+function reset(){
+  selected=null; $('rows').replaceChildren();product.value='';
+  $('previous').textContent='';$('suggestions').replaceChildren();message('');addRow(false);
+}
+$('reset').onclick=reset;
+$('add').onclick=()=>{
+  const unfinished=rows().find(r=>!r.rate);
+  if(unfinished){update(true);(number(unfinished.qty.value)>0?unfinished.price:unfinished.qty).focus();return}
+  addRow();
+};
+$('save').onclick=async()=>{
+  const row=update(true);
+  if(!row){rows()[0].qty.focus();return}
+  if(!product.value.trim()){
+    $('details').open=true;product.focus();message('Укажите название товара',true);return;
+  }
+  const q=number(row.qty.value), price=number(row.price.value);
+  const grams=unit===4?q:Number((q*1000/factor()).toPrecision(12));
+  const entry={name:product.value.trim(),price,shop:shop.value,address:address.value.trim(),
+    amount:row.qty.value+' '+units[unit],base:base(),grams,perKg:row.rate,time:new Date().toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'})};
+  document.querySelector('main').inert=true;
+  $('save').textContent='Сохранение…';message('');
+  try{
+    if(unit!==4){
+      const data=await callAppsScript({action:'save',grams,price,name:entry.name,shop:entry.shop,address:entry.address,unit:units[unit],base:entry.base});
+      if(data?.status!=='ok')throw Error(data?.message||'Таблица не подтвердила запись');
     }
-
-    [weightEl, priceEl, nameEl, addressEl].forEach(el => {
-      el.addEventListener('input', updateClearButtons);
-    });
-    weightEl.addEventListener('input', recalc);
-    priceEl.addEventListener('input', recalc);
-
-    shopEl.addEventListener('change', async () => {
-      const shop = shopEl.value;
-      hideSuggestions();
-      lastPurchaseEl.style.display = 'none';
-
-      if (shop === 'Лента') {
-        if (!catalogCache[shop]) {
-          try {
-            const data = await callAppsScript({ action: 'products', shop: shop });
-            if (data && data.status === 'ok' && Array.isArray(data.items)) {
-              catalogCache[shop] = data.items;
-            }
-          } catch (e) {
-            console.error('Ошибка загрузки каталога:', e);
-          }
-        }
-        filterSuggestions();
-      }
-    });
-
-    nameEl.addEventListener('input', filterSuggestions);
-    nameEl.addEventListener('focus', filterSuggestions);
-
-    document.addEventListener('click', (e) => {
-      if (!document.getElementById('name-field').contains(e.target)) {
-        hideSuggestions();
-      }
-    });
-
-    function hideSuggestions() {
-      suggestionsEl.style.display = 'none';
-      suggestionsEl.innerHTML = '';
-    }
-
-    function filterSuggestions() {
-      const shop = shopEl.value;
-      const query = nameEl.value.trim().toLowerCase();
-
-      if (!shop || !catalogCache[shop] || !query) {
-        hideSuggestions();
-        return;
-      }
-
-      const matches = catalogCache[shop]
-        .filter(item => item.name.toLowerCase().includes(query))
-        .slice(0, 12);
-
-      if (!matches.length) {
-        hideSuggestions();
-        return;
-      }
-
-      suggestionsEl.innerHTML = matches.map((item, idx) => {
-        const metaParts = [];
-        if (item.weight) metaParts.push(item.weight);
-        if (item.price) metaParts.push(item.price + ' ₽');
-        if (item.perKg) metaParts.push(item.perKg + ' ₽/кг');
-        if (item.perL) metaParts.push(item.perL + ' ₽/л');
-        if (item.date) metaParts.push('от ' + item.date);
-
-        return `
-          <div class="suggestion-item" data-idx="${idx}">
-            <div class="suggestion-title">${escapeHtml(item.name)}</div>
-            <div class="suggestion-meta">${escapeHtml(metaParts.join(' · '))}</div>
-          </div>
-        `;
-      }).join('');
-
-      suggestionsEl.querySelectorAll('.suggestion-item').forEach((el, idx) => {
-        el.addEventListener('click', () => selectProduct(matches[idx]));
-      });
-
-      suggestionsEl.style.display = 'block';
-    }
-
-    function selectProduct(item) {
-      nameEl.value = item.name;
-      updateClearButtons();
-      hideSuggestions();
-
-      const details = [];
-      if (item.price) details.push(`${item.price} ₽`);
-      if (item.weight) details.push(item.weight);
-      if (item.perKg) details.push(`${item.perKg} ₽/кг`);
-      if (item.perL) details.push(`${item.perL} ₽/л`);
-      if (item.date) details.push(`(${item.date})`);
-
-      if (details.length) {
-        lastPurchaseValEl.textContent = details.join(' · ');
-        lastPurchaseEl.style.display = 'block';
-      } else {
-        lastPurchaseEl.style.display = 'none';
-      }
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    async function sendToSheet() {
-      const grams = parseNum(weightEl.value);
-      const price = parseNum(priceEl.value);
-      const name = nameEl.value.trim();
-      const shop = shopEl.value.trim();
-      const address = addressEl.value.trim();
-
-      if (grams <= 0 || price <= 0 || !name) {
-        toastEl.style.color = '#ff3b30';
-        toastEl.textContent = 'Заполните вес/объём, цену и название';
-        return;
-      }
-
-      const btn = document.getElementById('send-btn');
-      btn.disabled = true;
-      btn.textContent = 'Сохранение...';
-      toastEl.textContent = '';
-
-      try {
-        const data = await callAppsScript({
-          action: 'save',
-          grams: String(grams),
-          price: String(price),
-          name: name,
-          shop: shop,
-          address: address
-        });
-
-        if (data && data.status === 'ok') {
-          const perKg = data.pricePerKg || Math.round((price / grams) * 1000 * 100) / 100;
-          saveHistory({
-            name,
-            grams,
-            price,
-            perKg,
-            shop,
-            address,
-            time: new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
-          });
-
-          toastEl.style.color = '#34c759';
-          toastEl.textContent = `✓ Сохранено в строку ${data.row} (${perKg.toLocaleString('ru-RU')} ₽/кг)`;
-
-          weightEl.value = '';
-          priceEl.value = '';
-          nameEl.value = '';
-          lastPurchaseEl.style.display = 'none';
-          updateClearButtons();
-          recalc();
-        } else {
-          toastEl.style.color = '#ff3b30';
-          toastEl.textContent = 'Ошибка таблицы: ' + ((data && data.message) || 'неизвестная ошибка');
-        }
-      } catch (e) {
-        toastEl.style.color = '#ff3b30';
-        toastEl.textContent = e.message || 'Ошибка сети или доступа к скрипту';
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Сохранить';
-      }
-    }
-
-    function saveHistory(entry) {
-      const list = JSON.parse(localStorage.getItem('price_calc_hist') || '[]');
-      list.unshift(entry);
-      localStorage.setItem('price_calc_hist', JSON.stringify(list.slice(0, 20)));
-      renderHistory();
-    }
-
-    function renderHistory() {
-      const list = JSON.parse(localStorage.getItem('price_calc_hist') || '[]');
-      const card = document.getElementById('history-card');
-      const container = document.getElementById('history-list');
-      const addrList = document.getElementById('saved-addresses');
-
-      const uniqueAddresses = [...new Set(list.map(i => i.address).filter(Boolean))];
-      addrList.innerHTML = uniqueAddresses.map(a => `<option value="${escapeHtml(a)}">`).join('');
-
-      if (!list.length) return;
-      card.style.display = 'block';
-      container.innerHTML = list.slice(0, 5).map(i => `
-        <div class="history-item">
-          <div>
-            <strong>${escapeHtml(i.name)}</strong>
-            <div class="history-sub">
-              ${i.grams} г/мл · ${i.price} ₽${i.shop ? ' · ' + escapeHtml(i.shop) : ''}${i.address ? ' (' + escapeHtml(i.address) + ')' : ''} · ${i.time}
-            </div>
-          </div>
-          <div><strong>${i.perKg.toLocaleString('ru-RU')} ₽/кг</strong></div>
-        </div>
-      `).join('');
-    }
-
-    renderHistory();
-  </script>
+    const list=[entry,...records].slice(0,20);
+    const local=write(historyKey,list);
+    if(!local&&unit===4)throw Error('Не удалось сохранить на устройстве');
+    records=list;renderHistory();reset();
+    message((unit===4?'Сохранено на устройстве':'Сохранено в таблице')+' · '+entry.name+' · '+money(entry.perKg)+'/'+entry.base+(local?'':' · История на устройстве недоступна'),!local);
+  }catch(e){message(e.message,true)}
+  finally{document.querySelector('main').inert=false;$('save').textContent='Сохранить'}
+};
+renderHistory();reset();changeUnit(0);
+</script>
 </body>
 </html>
